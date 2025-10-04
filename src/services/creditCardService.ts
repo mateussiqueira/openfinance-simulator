@@ -146,17 +146,25 @@ class CreditCardService {
     getCreditCardTransactions(
         creditCardId: string,
         fromDate?: string,
-        toDate?: string
+        toDate?: string,
+        filters: {
+            payeeMCC?: string;
+            transactionType?: string;
+        } = {}
     ): CreditCardTransaction[] {
         const transactions = this.transactions.get(creditCardId) || [];
 
-        if (!fromDate && !toDate) return transactions;
-
         return transactions.filter(trx => {
+            // Filtro de data
             const trxDate = new Date(trx.transactionDate);
             const isAfterFrom = !fromDate || trxDate >= new Date(fromDate);
             const isBeforeTo = !toDate || trxDate <= new Date(toDate);
-            return isAfterFrom && isBeforeTo;
+
+            // Filtros adicionais
+            const matchesMCC = !filters.payeeMCC || trx.payeeMCC === filters.payeeMCC;
+            const matchesType = !filters.transactionType || trx.transactionType === filters.transactionType;
+
+            return isAfterFrom && isBeforeTo && matchesMCC && matchesType;
         });
     }
 }
