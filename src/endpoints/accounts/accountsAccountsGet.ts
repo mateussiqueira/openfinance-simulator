@@ -1,25 +1,64 @@
 import { type Context } from 'koa';
+import { accountService } from '../../services/accountService.ts';
 
 export const accountsAccountsGet = async (ctx: Context) => {
+  const cpfCnpj = (ctx.request.headers['x-cpf-number'] as string) || 
+                  (ctx.request.headers['x-cnpj-number'] as string);
+
+  if (!cpfCnpj) {
+    ctx.status = 400;
+    ctx.body = {
+      errors: [{
+        code: 'MISSING_IDENTIFICATION',
+        title: 'Identificação não informada',
+        detail: 'O header x-cpf-number ou x-cnpj-number é obrigatório'
+      }]
+    };
+    return;
+  }
+
+  const accounts = accountService.getAccounts(cpfCnpj);
+
+  // Agrupa contas por empresa (CNPJ)
+  const accountsByCompany = accounts.reduce((acc, account) => {
+    if (!acc[account.companyCnpj]) {
+      acc[account.companyCnpj] = {
+        name: account.brandName,
+        cnpjNumber: account.companyCnpj,
+        accounts: []
+      };
+    }
+    acc[account.companyCnpj].accounts.push({
+      type: account.type,
+      subtype: account.subtype,
+      compeCode: account.compeCode,
+      branchCode: account.branchCode,
+      number: account.number,
+      checkDigit: account.checkDigit,
+      accountId: account.accountId
+    });
+    return acc;
+  }, {} as Record<string, any>);
+
+  const now = new Date();
+
   ctx.status = 200;
   ctx.body = {
     data: {
       brand: {
-        name: 'Open Finance Bank',
-        companies: [
-          {
-            name: 'Company A',
-            cnpjNumber: '12345678901234',
-            accounts: [],
-          },
-        ],
-      },
+        name: 'Openfinance Bank',
+        companies: Object.values(accountsByCompany)
+      }
     },
     meta: {
-      totalRecords: 0,
+      totalRecords: accounts.length,
       totalPages: 1,
-      requestDateTime: '2025-04-10T04:17:02.908Z',
+      requestDateTime: now.toISOString()
     },
-    endpoint: `/open-banking/accounts/v1/accounts`,
+    links: {
+      self: '/open-banking/accounts/v2/accounts',
+      first: '/open-banking/accounts/v2/accounts',
+      last: '/open-banking/accounts/v2/accounts'
+    }
   };
 };

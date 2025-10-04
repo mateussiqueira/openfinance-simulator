@@ -1,25 +1,52 @@
 import { type Context } from 'koa';
+import { accountService } from '../../services/accountService.ts';
 
 export const accountsAccountIdOverdraftLimitsGet = async (ctx: Context) => {
+  const { accountId } = ctx.params;
+
+  if (!accountId) {
+    ctx.status = 400;
+    ctx.body = {
+      errors: [{
+        code: 'MISSING_ACCOUNT_ID',
+        title: 'ID da conta não informado',
+        detail: 'O ID da conta é obrigatório'
+      }]
+    };
+    return;
+  }
+
+  const account = accountService.getAccount(accountId);
+  const overdraftLimit = accountService.getOverdraftLimit(accountId);
+
+  if (!account || !overdraftLimit) {
+    ctx.status = 404;
+    ctx.body = {
+      errors: [{
+        code: 'ACCOUNT_NOT_FOUND',
+        title: 'Conta não encontrada',
+        detail: `Não foi encontrada uma conta com o ID ${accountId}`
+      }]
+    };
+    return;
+  }
+
+  const now = new Date();
+
   ctx.status = 200;
   ctx.body = {
     data: {
-      brand: {
-        name: 'Open Finance Bank',
-        companies: [
-          {
-            name: 'Company A',
-            cnpjNumber: '12345678901234',
-            overdraftLimits: [],
-          },
-        ],
-      },
+      overdraftContractedLimit: overdraftLimit.overdraftContractedLimit,
+      overdraftUsedLimit: overdraftLimit.overdraftUsedLimit,
+      overdraftLimitUpdateDateTime: overdraftLimit.overdraftLimitUpdateDateTime
     },
     meta: {
-      totalRecords: 0,
+      totalRecords: 1,
       totalPages: 1,
-      requestDateTime: '2025-04-10T04:17:02.909Z',
+      requestDateTime: now.toISOString()
     },
-    endpoint: `/open-banking/accounts/v1/accounts/${ctx.params.accountId}/overdraft-limits`,
+    links: {
+      self: `/open-banking/accounts/v2/accounts/${accountId}/overdraft-limits`
+    }
   };
 };
