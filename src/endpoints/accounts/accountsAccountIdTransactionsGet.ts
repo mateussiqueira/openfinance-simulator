@@ -56,8 +56,8 @@ export const accountsAccountIdTransactionsGet = async (ctx: Context) => {
   }
 
   const transactions = accountService.getTransactions(
-    accountId, 
-    fromDate as string | undefined, 
+    accountId,
+    fromDate as string | undefined,
     toDate as string | undefined
   );
 

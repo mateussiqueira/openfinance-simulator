@@ -5,53 +5,53 @@ export type TransactionType = 'CREDITO' | 'DEBITO';
 export type TransactionStatus = 'AGENDADO' | 'LANCADO' | 'LIQUIDADO';
 
 export interface Currency {
-  amount: string;
-  currency: CurrencyCode;
+    amount: string;
+    currency: CurrencyCode;
 }
 
 export interface Account {
-  brandName: string;
-  companyCnpj: string;
-  type: AccountType;
-  subtype: AccountSubType;
-  compeCode: string;
-  branchCode: string;
-  number: string;
-  checkDigit: string;
-  accountId: string;
-  status: 'AVAILABLE' | 'CLOSED';
-  currency: CurrencyCode;
-  accountHolder: {
-    name: string;
-    type: 'PESSOA_NATURAL' | 'PESSOA_JURIDICA';
-    cpfCnpj: string;
-  };
+    brandName: string;
+    companyCnpj: string;
+    type: AccountType;
+    subtype: AccountSubType;
+    compeCode: string;
+    branchCode: string;
+    number: string;
+    checkDigit: string;
+    accountId: string;
+    status: 'AVAILABLE' | 'CLOSED';
+    currency: CurrencyCode;
+    accountHolder: {
+        name: string;
+        type: 'PESSOA_NATURAL' | 'PESSOA_JURIDICA';
+        cpfCnpj: string;
+    };
 }
 
 export interface AccountBalance {
-  accountId: string;
-  availableAmount: Currency;
-  blockedAmount: Currency;
-  automaticallyInvestedAmount: Currency;
-  updateDateTime: string;
+    accountId: string;
+    availableAmount: Currency;
+    blockedAmount: Currency;
+    automaticallyInvestedAmount: Currency;
+    updateDateTime: string;
 }
 
 export interface Transaction {
-  transactionId: string;
-  completedAuthorisedPaymentType: string;
-  creditDebitType: TransactionType;
-  transactionName: string;
-  type: string;
-  amount: Currency;
-  transactionDate: string;
-  partieCnpjCpf?: string;
-  partieName?: string;
-  transactionStatus: TransactionStatus;
+    transactionId: string;
+    completedAuthorisedPaymentType: string;
+    creditDebitType: TransactionType;
+    transactionName: string;
+    type: string;
+    amount: Currency;
+    transactionDate: string;
+    partieCnpjCpf?: string;
+    partieName?: string;
+    transactionStatus: TransactionStatus;
 }
 
 export interface OverdraftLimit {
-  accountId: string;
-  overdraftContractedLimit: Currency;
-  overdraftUsedLimit: Currency;
-  overdraftLimitUpdateDateTime: string;
+    accountId: string;
+    overdraftContractedLimit: Currency;
+    overdraftUsedLimit: Currency;
+    overdraftLimitUpdateDateTime: string;
 }

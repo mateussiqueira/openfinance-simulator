@@ -2,8 +2,8 @@ import { type Context } from 'koa';
 import { accountService } from '../../services/accountService.ts';
 
 export const accountsAccountsGet = async (ctx: Context) => {
-  const cpfCnpj = (ctx.request.headers['x-cpf-number'] as string) || 
-                  (ctx.request.headers['x-cnpj-number'] as string);
+  const cpfCnpj = (ctx.request.headers['x-cpf-number'] as string) ||
+    (ctx.request.headers['x-cnpj-number'] as string);
 
   if (!cpfCnpj) {
     ctx.status = 400;
